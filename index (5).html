@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Čas – analogové a digitální hodiny</title>
+  <style>
+    :root{
+      --bg1:#dbeafe;
+      --bg2:#fef3c7;
+      --bg3:#dcfce7;
+      --dark:#0f172a;
+      --muted:#475569;
+      --line:#cbd5e1;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color:var(--dark);
+    }
+
+    .page{
+      max-width:1320px;
+      margin:0 auto;
+      padding:24px;
+    }
+
+    header{
+      background:rgba(255,255,255,0.92);
+      border:2px solid rgba(255,255,255,0.95);
+      box-shadow:0 18px 40px rgba(15,23,42,0.13);
+      border-radius:28px;
+      padding:28px;
+      text-align:center;
+      margin-bottom:22px;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size:42px;
+      letter-spacing:1px;
+      color:#1d4ed8;
+    }
+
+    .subtitle{
+      font-size:18px;
+      line-height:1.55;
+      color:var(--muted);
+      max-width:1050px;
+      margin:0 auto;
+    }
+
+    .author{
+      margin-top:14px;
+      font-size:15px;
+      color:#334155;
+      font-weight:bold;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap:22px;
+      align-items:start;
+    }
+
+    .card{
+      background:rgba(255,255,255,0.94);
+      border-radius:26px;
+      padding:22px;
+      box-shadow:0 18px 35px rgba(15,23,42,0.12);
+      border:1px solid rgba(255,255,255,0.9);
+    }
+
+    .card h2{
+      margin:0 0 16px;
+      font-size:25px;
+      color:#0f172a;
+    }
+
+    .clock-wrap{
+      background:linear-gradient(180deg,#eef2ff,#dbeafe);
+      border:3px solid #93c5fd;
+      border-radius:22px;
+      padding:18px;
+      margin-bottom:18px;
+    }
+
+    .clock-title{
+      font-weight:bold;
+      font-size:20px;
+      text-align:center;
+      margin-bottom:12px;
+      color:#1e3a8a;
+    }
+
+    .clock-area{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+      align-items:center;
+    }
+
+    .analog-box{
+      background:white;
+      border:2px solid #dbeafe;
+      border-radius:22px;
+      padding:14px;
+      box-shadow:inset 0 0 0 1px rgba(59,130,246,0.05);
+    }
+
+    #clockSvg{
+      width:100%;
+      height:auto;
+      display:block;
+      touch-action:none;
+      user-select:none;
+      cursor:pointer;
+    }
+
+    .digital-box{
+      background:#020617;
+      color:#22c55e;
+      border-radius:20px;
+      padding:20px;
+      text-align:center;
+      box-shadow: inset 0 0 20px rgba(34,197,94,0.20);
+    }
+
+    .digital-big{
+      font-size:42px;
+      font-weight:bold;
+      letter-spacing:2px;
+      margin-bottom:10px;
+    }
+
+    .small-note{
+      color:#cbd5e1;
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .info-badge{
+      margin-top:12px;
+      display:inline-block;
+      background:#eff6ff;
+      color:#1e3a8a;
+      border:1px solid #bfdbfe;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:13px;
+      font-weight:bold;
+    }
+
+    .display{
+      background:#020617;
+      color:#22c55e;
+      border-radius:18px;
+      padding:18px;
+      text-align:center;
+      font-size:28px;
+      font-weight:bold;
+      letter-spacing:1px;
+      box-shadow: inset 0 0 20px rgba(34,197,94,0.22);
+      margin:18px 0;
+      min-height:70px;
+    }
+
+    label{
+      display:block;
+      font-weight:bold;
+      margin-bottom:7px;
+      font-size:15px;
+    }
+
+    input, select{
+      width:100%;
+      padding:13px 15px;
+      border-radius:14px;
+      border:2px solid var(--line);
+      font-size:17px;
+      background:#fff;
+      outline:none;
+    }
+
+    input:focus, select:focus{
+      border-color:#2563eb;
+      box-shadow:0 0 0 4px rgba(37,99,235,0.14);
+    }
+
+    input[type="range"]{
+      padding:0;
+      border:none;
+      box-shadow:none;
+    }
+
+    .mode-box{
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      padding:15px;
+      border-radius:18px;
+      margin-bottom:16px;
+    }
+
+    .triple{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .slider-card{
+      margin-top:12px;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .slider-grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+
+    .slider-label{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:6px;
+      font-weight:bold;
+      color:#1e3a8a;
+    }
+
+    .hint{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.5;
+      margin-top:8px;
+    }
+
+    .quick{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:14px;
+    }
+
+    button{
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+      background:#dbeafe;
+      color:#1e3a8a;
+      transition:.2s;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+      background:#bfdbfe;
+    }
+
+    .results{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+
+    .unit{
+      border-radius:18px;
+      padding:15px;
+      color:white;
+      min-height:100px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      box-shadow:0 10px 20px rgba(15,23,42,0.12);
+    }
+
+    .unit:nth-child(1){background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+    .unit:nth-child(2){background:linear-gradient(135deg,#0891b2,#0e7490);}
+    .unit:nth-child(3){background:linear-gradient(135deg,#16a34a,#15803d);}
+    .unit:nth-child(4){background:linear-gradient(135deg,#ea580c,#c2410c);}
+    .unit:nth-child(5){background:linear-gradient(135deg,#7c3aed,#6d28d9);}
+    .unit:nth-child(6){background:linear-gradient(135deg,#db2777,#be185d);}
+
+    .unit .top{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:flex-start;
+    }
+
+    .symbol{
+      font-size:22px;
+      font-weight:bold;
+    }
+
+    .spoken{
+      font-size:14px;
+      opacity:.92;
+      text-align:right;
+    }
+
+    .value{
+      font-size:20px;
+      font-weight:bold;
+      margin-top:12px;
+      word-break:break-word;
+    }
+
+    .full{
+      font-size:13px;
+      opacity:.95;
+      margin-top:4px;
+    }
+
+    .answerBox{
+      margin-top:18px;
+      background:#f0fdf4;
+      border:2px solid #bbf7d0;
+      border-radius:20px;
+      padding:18px;
+      font-size:16px;
+      line-height:1.6;
+    }
+
+    .answerBox strong{
+      color:#166534;
+    }
+
+    .exampleBox{
+      margin-top:16px;
+      background:#fff7ed;
+      border:2px solid #fed7aa;
+      border-radius:20px;
+      padding:18px;
+      line-height:1.6;
+      font-size:16px;
+    }
+
+    .formula{
+      display:grid;
+      grid-template-columns: repeat(2,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .formula div{
+      background:#ffffff;
+      border:1px solid #fed7aa;
+      border-radius:14px;
+      padding:11px;
+      text-align:center;
+      font-weight:bold;
+      color:#7c2d12;
+    }
+
+    .law{
+      margin-top:14px;
+      background:#fefce8;
+      border:2px solid #fde68a;
+      border-radius:18px;
+      padding:14px;
+      font-size:15px;
+      line-height:1.5;
+    }
+
+    footer{
+      text-align:center;
+      margin-top:18px;
+      color:#475569;
+      font-size:14px;
+    }
+
+    @media (max-width:1020px){
+      .grid{ grid-template-columns:1fr; }
+      h1{ font-size:34px; }
+      .results{ grid-template-columns:1fr; }
+      .triple,.formula,.clock-area{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>ČAS</h1>
+      <p class="subtitle">
+        Čas nám říká, kdy něco začíná, jak dlouho to trvá a kdy to skončí. 
+        Potřebujeme ho při výuce, v dopravě, ve sportu, při vaření, na kroužcích i v běžném životě.
+        Žáci by měli rozumět jak analogovým hodinám s ručičkami, tak digitálnímu zápisu času.
+      </p>
+      <p class="subtitle" style="margin-top:10px;">
+        <strong>K čemu je to dobré?</strong> Když umíš číst čas, zvládneš přijít včas do školy, sledovat jízdní řády, 
+        odměřit dobu vaření, plánovat trénink, zapsat začátek a konec akce a převádět hodiny, minuty a sekundy.
+      </p>
+      <div class="author">Autorka: Mgr. Ivana Langweilová</div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Analogové a digitální hodiny</h2>
+
+        <div class="clock-wrap">
+          <div class="clock-title">NASTAV ČAS A SLEDUJ OBA ZÁPISY</div>
+
+          <div class="clock-area">
+            <div class="analog-box">
+              <svg id="clockSvg" viewBox="0 0 320 320" aria-label="analogové hodiny">
+                <defs>
+                  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.25)"/>
+                  </filter>
+                </defs>
+
+                <circle cx="160" cy="160" r="145" fill="#ffffff" stroke="#1d4ed8" stroke-width="8" filter="url(#shadow)"></circle>
+                <circle cx="160" cy="160" r="130" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"></circle>
+
+                <g id="ticks"></g>
+                <g id="numbers"></g>
+
+                <line id="hourHand" x1="160" y1="160" x2="160" y2="95" stroke="#0f172a" stroke-width="8" stroke-linecap="round"></line>
+                <line id="minuteHand" x1="160" y1="160" x2="160" y2="65" stroke="#2563eb" stroke-width="6" stroke-linecap="round"></line>
+                <line id="secondHand" x1="160" y1="170" x2="160" y2="45" stroke="#dc2626" stroke-width="3" stroke-linecap="round"></line>
+
+                <circle cx="160" cy="160" r="8" fill="#0f172a"></circle>
+                <circle cx="160" cy="160" r="4" fill="#ffffff"></circle>
+              </svg>
+            </div>
+
+            <div class="digital-box">
+              <div class="digital-big" id="digitalBig">08:15:30</div>
+              <div class="small-note">
+                Digitální zápis času. Hodiny jsou v rozsahu 0–23, minuty 0–59 a sekundy 0–59.
+              </div>
+              <div class="info-badge" id="partOfDay">Ráno / dopoledne</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="display" id="mainDisplay">08 h 15 min 30 s</div>
+
+        <div class="mode-box">
+          <div class="triple">
+            <div>
+              <label for="hourInput">Hodiny (0–23):</label>
+              <input id="hourInput" type="number" min="0" max="23" step="1" value="8" />
+            </div>
+            <div>
+              <label for="minuteInput">Minuty (0–59):</label>
+              <input id="minuteInput" type="number" min="0" max="59" step="1" value="15" />
+            </div>
+            <div>
+              <label for="secondInput">Sekundy (0–59):</label>
+              <input id="secondInput" type="number" min="0" max="59" step="1" value="30" />
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-grid">
+              <div>
+                <div class="slider-label">
+                  <span>Posuvník hodin</span>
+                  <span id="hourSliderValue">8 h</span>
+                </div>
+                <input id="hourSlider" type="range" min="0" max="23" step="1" value="8" />
+              </div>
+
+              <div>
+                <div class="slider-label">
+                  <span>Posuvník minut</span>
+                  <span id="minuteSliderValue">15 min</span>
+                </div>
+                <input id="minuteSlider" type="range" min="0" max="59" step="1" value="15" />
+              </div>
+
+              <div>
+                <div class="slider-label">
+                  <span>Posuvník sekund</span>
+                  <span id="secondSliderValue">30 s</span>
+                </div>
+                <input id="secondSlider" type="range" min="0" max="59" step="1" value="30" />
+              </div>
+            </div>
+          </div>
+
+          <div class="hint">
+            Můžeš zadat čas čísly, pomocí posuvníků, nebo přímo pohybovat ručičkami na analogových hodinách.
+            Modrá ručička ukazuje minuty, červená sekundy a tmavá hodiny.
+          </div>
+
+          <div class="quick">
+            <button data-h="7" data-m="0" data-s="0">7:00:00</button>
+            <button data-h="8" data-m="15" data-s="30">8:15:30</button>
+            <button data-h="12" data-m="0" data-s="0">12:00:00</button>
+            <button data-h="15" data-m="45" data-s="0">15:45:00</button>
+            <button id="nowBtn">Aktuální čas</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Převody času a vysvětlení</h2>
+
+        <div class="results" id="results"></div>
+
+        <div class="answerBox" id="answerBox">
+          <strong>Výsledek:</strong> Zvolený čas se ti zde ukáže v různých zápisech a převodech.
+        </div>
+
+        <div class="exampleBox">
+          <strong>Kde čas využijeme?</strong><br>
+          Čas potřebujeme každý den: ve škole podle rozvrhu, na autobus nebo vlak podle jízdního řádu, 
+          při sportu k měření výkonu, při vaření k odpočítávání, v televizi podle programu, 
+          při kroužcích, při domluvených schůzkách i při plánování dne.
+        </div>
+
+        <div class="exampleBox">
+          <strong>Příklad pro žáky:</strong><br>
+          Hodina začíná v <strong>8:15</strong> a končí v <strong>9:00</strong>. Jak dlouho trvá?<br><br>
+
+          <strong>Postup:</strong><br>
+          8:15 → 9:00 = 45 minut.<br>
+          Tedy <strong>0 h 45 min = 2700 s</strong>.
+        </div>
+
+        <div class="exampleBox">
+          <strong>Zapamatuj si důležité převody:</strong>
+          <div class="formula">
+            <div>1 min = 60 s</div>
+            <div>1 h = 60 min</div>
+            <div>1 h = 3600 s</div>
+            <div>1 den = 24 h</div>
+            <div>1 týden = 7 dní</div>
+            <div>1 den = 1440 min</div>
+          </div>
+
+          <div class="law">
+            <strong>Jak čteme čas na hodinách?</strong><br>
+            Krátká ručička ukazuje hodiny, dlouhá ručička ukazuje minuty a tenká ručička ukazuje sekundy.
+            Na digitálních hodinách zapisujeme čas obvykle ve tvaru <strong>hh:mm:ss</strong>.
+            Například 08:15:30 znamená 8 hodin, 15 minut a 30 sekund.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Webová učební pomůcka pro výuku analogového a digitálního času a převodů jednotek času.
+    </footer>
+  </div>
+
+  <script>
+    const hourInput = document.getElementById("hourInput");
+    const minuteInput = document.getElementById("minuteInput");
+    const secondInput = document.getElementById("secondInput");
+
+    const hourSlider = document.getElementById("hourSlider");
+    const minuteSlider = document.getElementById("minuteSlider");
+    const secondSlider = document.getElementById("secondSlider");
+
+    const hourSliderValue = document.getElementById("hourSliderValue");
+    const minuteSliderValue = document.getElementById("minuteSliderValue");
+    const secondSliderValue = document.getElementById("secondSliderValue");
+
+    const digitalBig = document.getElementById("digitalBig");
+    const mainDisplay = document.getElementById("mainDisplay");
+    const results = document.getElementById("results");
+    const answerBox = document.getElementById("answerBox");
+    const partOfDay = document.getElementById("partOfDay");
+
+    const hourHand = document.getElementById("hourHand");
+    const minuteHand = document.getElementById("minuteHand");
+    const secondHand = document.getElementById("secondHand");
+    const clockSvg = document.getElementById("clockSvg");
+
+    const nowBtn = document.getElementById("nowBtn");
+
+    let dragging = null;
+
+    function pad(n){
+      return String(n).padStart(2, "0");
+    }
+
+    function clamp(val, min, max){
+      val = parseInt(val, 10);
+      if(isNaN(val)) return min;
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function readTime(){
+      const h = clamp(hourInput.value, 0, 23);
+      const m = clamp(minuteInput.value, 0, 59);
+      const s = clamp(secondInput.value, 0, 59);
+      return {h, m, s};
+    }
+
+    function setTime(h, m, s){
+      h = clamp(h, 0, 23);
+      m = clamp(m, 0, 59);
+      s = clamp(s, 0, 59);
+
+      hourInput.value = h;
+      minuteInput.value = m;
+      secondInput.value = s;
+
+      hourSlider.value = h;
+      minuteSlider.value = m;
+      secondSlider.value = s;
+
+      hourSliderValue.textContent = h + " h";
+      minuteSliderValue.textContent = m + " min";
+      secondSliderValue.textContent = s + " s";
+
+      updateDisplay(h, m, s);
+    }
+
+    function updateDisplay(h, m, s){
+      digitalBig.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+      mainDisplay.textContent = `${pad(h)} h ${pad(m)} min ${pad(s)} s`;
+
+      const h12 = h % 12;
+      const hourAngle = h12 * 30 + m * 0.5 + s * (0.5/60);
+      const minuteAngle = m * 6 + s * 0.1;
+      const secondAngle = s * 6;
+
+      hourHand.setAttribute("transform", `rotate(${hourAngle} 160 160)`);
+      minuteHand.setAttribute("transform", `rotate(${minuteAngle} 160 160)`);
+      secondHand.setAttribute("transform", `rotate(${secondAngle} 160 160)`);
+
+      updatePartOfDay(h);
+      updateResults(h, m, s);
+    }
+
+    function updatePartOfDay(h){
+      let text = "Noc";
+      if(h >= 5 && h < 12) text = "Ráno / dopoledne";
+      else if(h >= 12 && h < 18) text = "Odpoledne";
+      else if(h >= 18 && h < 22) text = "Večer";
+      else text = "Noc";
+      partOfDay.textContent = text;
+    }
+
+    function updateResults(h, m, s){
+      const totalSeconds = h * 3600 + m * 60 + s;
+      const totalMinutes = totalSeconds / 60;
+      const totalHours = totalSeconds / 3600;
+      const dayPart = totalHours / 24 * 100;
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      const ampm = h < 12 ? "AM" : "PM";
+
+      const data = [
+        {
+          symbol:"hh:mm:ss",
+          spoken:"digitální zápis",
+          value:`${pad(h)}:${pad(m)}:${pad(s)}`,
+          full:"čas zapsaný digitálně"
+        },
+        {
+          symbol:"12 h",
+          spoken:"zápis na 12 hodin",
+          value:`${pad(h12)}:${pad(m)}:${pad(s)} ${ampm}`,
+          full:"dopolední / odpolední zápis"
+        },
+        {
+          symbol:"s",
+          spoken:"sekundy",
+          value:`${formatNumber(totalSeconds, 0)} s`,
+          full:"celkový počet sekund od půlnoci"
+        },
+        {
+          symbol:"min",
+          spoken:"minuty",
+          value:`${formatNumber(totalMinutes, 2)} min`,
+          full:"celkový počet minut od půlnoci"
+        },
+        {
+          symbol:"h",
+          spoken:"hodiny",
+          value:`${formatNumber(totalHours, 4)} h`,
+          full:"celkový počet hodin od půlnoci"
+        },
+        {
+          symbol:"den",
+          spoken:"část dne",
+          value:`${formatNumber(dayPart, 2)} %`,
+          full:"kolik procent dne už uplynulo"
+        }
+      ];
+
+      results.innerHTML = "";
+      data.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "unit";
+        card.innerHTML = `
+          <div class="top">
+            <div class="symbol">${item.symbol}</div>
+            <div class="spoken">${item.spoken}</div>
+          </div>
+          <div>
+            <div class="value">${item.value}</div>
+            <div class="full">${item.full}</div>
+          </div>
+        `;
+        results.appendChild(card);
+      });
+
+      answerBox.innerHTML = `
+        <strong>Výsledek:</strong><br>
+        Zvolený čas je <strong>${pad(h)}:${pad(m)}:${pad(s)}</strong>.<br>
+        To znamená <strong>${h} hodin, ${m} minut a ${s} sekund</strong>.<br>
+        Od půlnoci uplynulo <strong>${formatNumber(totalMinutes, 2)} minut</strong>, tedy <strong>${formatNumber(totalSeconds, 0)} sekund</strong>.<br><br>
+        <strong>Převod:</strong><br>
+        ${h} h = ${h*60} min = ${h*3600} s<br>
+        ${m} min = ${m*60} s
+      `;
+    }
+
+    function formatNumber(n, maxDecimals = 4){
+      return new Intl.NumberFormat("cs-CZ", {
+        maximumFractionDigits:maxDecimals,
+        minimumFractionDigits:0
+      }).format(n);
+    }
+
+    function buildClockFace(){
+      const ticks = document.getElementById("ticks");
+      const numbers = document.getElementById("numbers");
+
+      for(let i=0; i<60; i++){
+        const angle = (i * 6 - 90) * Math.PI / 180;
+        const outer = 130;
+        const inner = i % 5 === 0 ? 112 : 120;
+        const x1 = 160 + Math.cos(angle) * inner;
+        const y1 = 160 + Math.sin(angle) * inner;
+        const x2 = 160 + Math.cos(angle) * outer;
+        const y2 = 160 + Math.sin(angle) * outer;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+        line.setAttribute("stroke", i % 5 === 0 ? "#1e3a8a" : "#94a3b8");
+        line.setAttribute("stroke-width", i % 5 === 0 ? "4" : "2");
+        ticks.appendChild(line);
+      }
+
+      for(let n=1; n<=12; n++){
+        const angle = (n * 30 - 90) * Math.PI / 180;
+        const radius = 92;
+        const x = 160 + Math.cos(angle) * radius;
+        const y = 160 + Math.sin(angle) * radius + 6;
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", x);
+        text.setAttribute("y", y);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "22");
+        text.setAttribute("font-weight", "bold");
+        text.setAttribute("fill", "#0f172a");
+        text.textContent = n;
+        numbers.appendChild(text);
+      }
+    }
+
+    function updateFromInputs(){
+      setTime(hourInput.value, minuteInput.value, secondInput.value);
+    }
+
+    function updateFromSliders(){
+      setTime(hourSlider.value, minuteSlider.value, secondSlider.value);
+    }
+
+    function svgPointToAngle(evt){
+      const rect = clockSvg.getBoundingClientRect();
+      const x = evt.clientX - rect.left;
+      const y = evt.clientY - rect.top;
+
+      const viewX = x * (320 / rect.width);
+      const viewY = y * (320 / rect.height);
+
+      const dx = viewX - 160;
+      const dy = viewY - 160;
+      let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      if(deg < 0) deg += 360;
+      return deg;
+    }
+
+    function handTip(angleDeg, length){
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return {
+        x: 160 + Math.cos(rad) * length,
+        y: 160 + Math.sin(rad) * length
+      };
+    }
+
+    function distance(a, b){
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      return Math.sqrt(dx*dx + dy*dy);
+    }
+
+    function pointerToView(evt){
+      const rect = clockSvg.getBoundingClientRect();
+      const x = (evt.clientX - rect.left) * (320 / rect.width);
+      const y = (evt.clientY - rect.top) * (320 / rect.height);
+      return {x, y};
+    }
+
+    function chooseHand(evt){
+      const {h,m,s} = readTime();
+      const p = pointerToView(evt);
+      const hourAngle = (h % 12) * 30 + m * 0.5 + s * (0.5/60);
+      const minuteAngle = m * 6 + s * 0.1;
+      const secondAngle = s * 6;
+
+      const dh = distance(p, handTip(hourAngle, 65));
+      const dm = distance(p, handTip(minuteAngle, 95));
+      const ds = distance(p, handTip(secondAngle, 115));
+
+      const minDist = Math.min(dh, dm, ds);
+
+      if(minDist === dh) return "hour";
+      if(minDist === dm) return "minute";
+      return "second";
+    }
+
+    function setTimeFromDrag(evt){
+      const angle = svgPointToAngle(evt);
+      let {h,m,s} = readTime();
+
+      if(dragging === "second"){
+        s = Math.round(angle / 6) % 60;
+      } else if(dragging === "minute"){
+        m = Math.round(angle / 6) % 60;
+      } else if(dragging === "hour"){
+        const hour12 = Math.round(angle / 30) % 12;
+        const block = h >= 12 ? 12 : 0;
+        let newHour = hour12 + block;
+        if(newHour === 24) newHour = 12;
+        if(block === 0 && newHour === 12) newHour = 0;
+        h = newHour;
+      }
+
+      setTime(h, m, s);
+    }
+
+    clockSvg.addEventListener("pointerdown", (evt) => {
+      dragging = chooseHand(evt);
+      clockSvg.setPointerCapture(evt.pointerId);
+      setTimeFromDrag(evt);
+    });
+
+    clockSvg.addEventListener("pointermove", (evt) => {
+      if(!dragging) return;
+      setTimeFromDrag(evt);
+    });
+
+    clockSvg.addEventListener("pointerup", () => {
+      dragging = null;
+    });
+
+    clockSvg.addEventListener("pointerleave", () => {
+      dragging = null;
+    });
+
+    hourInput.addEventListener("input", updateFromInputs);
+    minuteInput.addEventListener("input", updateFromInputs);
+    secondInput.addEventListener("input", updateFromInputs);
+
+    hourSlider.addEventListener("input", updateFromSliders);
+    minuteSlider.addEventListener("input", updateFromSliders);
+    secondSlider.addEventListener("input", updateFromSliders);
+
+    document.querySelectorAll("button[data-h]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setTime(btn.dataset.h, btn.dataset.m, btn.dataset.s);
+      });
+    });
+
+    nowBtn.addEventListener("click", () => {
+      const d = new Date();
+      setTime(d.getHours(), d.getMinutes(), d.getSeconds());
+    });
+
+    buildClockFace();
+    setTime(8, 15, 30);
+  </script>
+</body>
+</html>
